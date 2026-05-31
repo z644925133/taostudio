@@ -1,0 +1,14 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { projects } from '../../../data/projects';
+import ProjectDetail from '../../../components/ProjectDetail.astro';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+const { project } = Astro.props;
+const lang = 'en' as const;
+---
+<Layout lang={lang} title={project.name} description={project.description.zh} section="works" category={project.category}>
+  <ProjectDetail lang={lang} project={project} />
+</Layout>

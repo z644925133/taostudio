@@ -1,0 +1,59 @@
+---
+import Nav from '../components/Nav.astro';
+import '../styles/global.css';
+import { t, type Lang } from '../data/i18n';
+import type { WorkCategorySlug } from '../data/projects';
+
+type Props = {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  category?: WorkCategorySlug;
+  section?: 'works' | 'about' | 'contact' | 'home';
+};
+const { lang, title, description, category = 'selected', section = 'home' } = Astro.props;
+const tt = t[lang];
+const pageTitle = title ? `${tt.site.name} – ${title}` : tt.site.name;
+const pageDescription = description ?? tt.about.paragraphs[0];
+---
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <Nav lang={lang} section={section} category={category} />
+      </aside>
+      <main class="canvas">
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('in'));
+      }
+    </script>
+  </body>
+</html>
